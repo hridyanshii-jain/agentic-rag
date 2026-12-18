@@ -1,0 +1,21 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+agentic rag/   # (Agar aapka venv folder is naam se hai)
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Vector Database (Bada folder hai, isliye ignore kar rahe hain)
+chroma_db/
+*.db
+*.sqlite3
+
+# IDE & OS
+.vscode/
+.DS_Store

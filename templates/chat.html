@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Agentic AI</title>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0f2027;
+            --secondary: #203a43;
+            --accent: #2c5364;
+            --teal: #00d2ff;
+            --white: #ffffff;
+            --text-light: #b0c4de;
+            --bg-chat: #1a2b33;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent)); 
+            color: var(--white); 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            overflow: hidden;
+        }
+
+        /* Main Chat Container */
+        .chat-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 95vh;
+            background: rgba(15, 32, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .chat-header {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.2);
+        }
+        .header-info { display: flex; align-items: center; gap: 15px; }
+        .header-info img { width: 40px; height: 40px; border-radius: 50%; background: white; padding: 2px; }
+        .header-info h2 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .status-dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88; }
+        
+        .btn-home { 
+            color: var(--teal); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 600; 
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(0, 210, 255, 0.1);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-home:hover { background: rgba(0, 210, 255, 0.2); transform: translateX(-3px); }
+
+        /* Chat Area */
+        .chat-box {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+        
+        /* Scrollbar Styling */
+        .chat-box::-webkit-scrollbar { width: 6px; }
+        .chat-box::-webkit-scrollbar-track { background: transparent; }
+        .chat-box::-webkit-scrollbar-thumb { background: rgba(0, 210, 255, 0.3); border-radius: 10px; }
+        .chat-box::-webkit-scrollbar-thumb:hover { background: var(--teal); }
+
+        /* Message Rows */
+        .message-row { display: flex; width: 100%; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .message-row.user { justify-content: flex-end; }
+        .message-row.ai { justify-content: flex-start; }
+
+        /* Message Bubbles */
+        .msg {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .user .msg {
+            background: linear-gradient(135deg, var(--teal), #0099cc);
+            color: var(--primary);
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        .ai .msg {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #e0e0e0;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Markdown Styling inside AI message */
+        .ai .msg h1, .ai .msg h2, .ai .msg h3 { color: var(--teal); margin-top: 15px; margin-bottom: 8px; font-size: 1.1rem; }
+        .ai .msg p { margin-bottom: 10px; }
+        .ai .msg p:last-child { margin-bottom: 0; }
+        .ai .msg strong { color: #fff; }
+        .ai .msg ul, .ai .msg ol { margin-left: 20px; margin-bottom: 10px; }
+        .ai .msg li { margin-bottom: 5px; }
+        .ai .msg code {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--teal);
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 30px;
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .input-box {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            padding: 5px 5px 5px 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .input-box:focus-within {
+            border-color: var(--teal);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+        }
+        .input-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .input-box input::placeholder { color: #888; }
+        
+        .btn-send {
+            background: var(--teal);
+            color: var(--primary);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-send:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 210, 255, 0.5); }
+        .btn-send:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            width: fit-content;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="header-info">
+                <img src="{{ url_for('static', filename='robot.png') }}" alt="AI">
+                <h2>Agentic AI <div class="status-dot"></div></h2>
+            </div>
+            <a href="/" class="btn-home"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-box" id="chat-box">
+            <!-- Initial AI Greeting -->
+            <div class="message-row ai">
+                <div class="msg">
+                    <p>Hello! 👋 I am your Agentic AI assistant. I can search your uploaded PDFs or browse the web for real-time information. How can I help you today?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-box">
+                <input type="text" id="user-input" placeholder="Ask anything..." onkeypress="handleKeyPress(event)" autocomplete="off">
+                <button class="btn-send" id="send-btn" onclick="sendMessage()">
+                    Send <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const inputField = document.getElementById("user-input");
+            const sendBtn = document.getElementById("send-btn");
+            const message = inputField.value.trim();
+            
+            if (!message) return;
+
+            const chatBox = document.getElementById("chat-box");
+
+            // 1. Add User Message
+            chatBox.innerHTML += `
+                <div class="message-row user">
+                    <div class="msg">${message}</div>
+                </div>`;
+            
+            inputField.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            // Disable input while thinking
+            inputField.disabled = true;
+            sendBtn.disabled = true;
+
+            // 2. Add Typing Indicator
+            const typingId = "typing-" + Date.now();
+            chatBox.innerHTML += `
+                <div class="message-row ai" id="${typingId}">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                // 3. Send request to Flask Backend (FIXED ROUTE HERE)
+                const response = await fetch('/chat-api', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Remove Typing Indicator
+                document.getElementById(typingId).remove();
+
+                // 4. Parse Markdown and display AI Message
+                const htmlAnswer = marked.parse(data.response);
+                
+                chatBox.innerHTML += `
+                    <div class="message-row ai">
+                        <div class="msg">${htmlAnswer}</div>
+                    </div>`;
+                
+            } catch (error) {
+                document.getElementById(typingId).innerHTML = `
+                    <div class="msg" style="color: #ff4d4d; border-color: #ff4d4d; background: rgba(255,0,0,0.1);">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Error: Could not connect to the server. Please try again.
+                    </div>`;
+            } finally {
+                // Re-enable input
+                inputField.disabled = false;
+                sendBtn.disabled = false;
+                inputField.focus();
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === "Enter") sendMessage();
+        }
+    </script>
+</body>
+</html>
